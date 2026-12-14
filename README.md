@@ -11,14 +11,9 @@ A [Chucker](https://github.com/ChuckerTeam/chucker)-like in-app viewer for XMPP 
 
 ## Screenshots
 
-<p>
-  <img src="docs/screenshots/01-list.png" width="240" alt="Traffic list" />
-  <img src="docs/screenshots/02-detail.png" width="240" alt="Stanza detail" />
-  <img src="docs/screenshots/03-category-filter.png" width="240" alt="Category filter" />
-</p>
-<p>
-  <img src="docs/screenshots/04-notification.png" width="480" alt="Notification" />
-</p>
+<img src="docs/screenshots/overview.png" width="760" alt="Traffic list, stanza detail and category filter" />
+
+<img src="docs/screenshots/04-notification.png" width="380" alt="Notification" />
 
 Phone numbers, server names and app details are masked.
 
