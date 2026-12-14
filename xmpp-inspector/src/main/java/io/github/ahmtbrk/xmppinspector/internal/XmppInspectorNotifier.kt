@@ -6,6 +6,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -36,6 +37,8 @@ import java.util.Locale
 class XmppInspectorInitializer : Initializer<Unit> {
 
     override fun create(context: Context) {
+        // Never runs in a release (non-debuggable) app, even if the artifact was added to it by mistake.
+        if (!context.isDebuggableApp()) return
         // From now on XmppInspector.onIncoming/onOutgoing record the traffic.
         XmppInspector.install(XmppTrafficRecorder)
         XmppInspectorNotifier.start(context.applicationContext)
@@ -43,6 +46,9 @@ class XmppInspectorInitializer : Initializer<Unit> {
 
     override fun dependencies(): List<Class<out Initializer<*>>> = emptyList()
 }
+
+internal fun Context.isDebuggableApp(): Boolean =
+    applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
 internal object XmppInspectorNotifier {
 

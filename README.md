@@ -37,8 +37,9 @@ That's all. At app start the artifact registers the inspector as Smack's default
 `XMPPTCPConnectionConfiguration` (or other connection configuration) built afterwards reports its full stream:
 stream header, features, TLS and SASL negotiation, stanzas and stream management.
 
-A configuration that sets its own debugger factory keeps it. To use the inspector there, call
-`XmppInspectorSmack.install(builder)` (this needs the artifact in the build types that run that code).
+A configuration that sets its own debugger factory with `setDebuggerFactory(...)` keeps it and is not inspected.
+To inspect it too, call `XmppInspectorSmack.install(builder)` from code in `src/debug`, so release builds stay free
+of the inspector.
 
 ### Any other XMPP client
 
@@ -64,6 +65,37 @@ The inspector installs itself with androidx.startup; no initialization code is n
 Without the `xmpp-inspector` artifact (release builds) every call is a no-op.
 
 On Android 13+ the app must hold the `POST_NOTIFICATIONS` runtime permission for the notification to appear.
+
+## Release builds
+
+Nothing of the inspector runs in a release build:
+
+- **Smack:** your code has no reference to the library, so `debugImplementation` alone is enough.
+  Release builds contain nothing from it, and Smack's settings stay untouched.
+- **Other XMPP clients:** your code calls `XmppInspector.onIncoming(...)` and friends in every build type,
+  so release builds need those classes. `xmpp-inspector-api` is that part: a few classes with no dependencies
+  whose calls do nothing unless the inspector is installed. Guard expensive string building with
+  `XmppInspector.isEnabled`.
+
+### Why there is no `-no-op` artifact like Chucker's
+
+Chucker users write `addInterceptor(ChuckerInterceptor(context))` in shared code, so the release build needs a class
+with that name; Chucker ships `library-no-op` for `releaseImplementation`. Here:
+
+| | Chucker | XMPP Inspector |
+|---|---|---|
+| Code in your app | `ChuckerInterceptor(...)` | Smack: none. Other clients: `XmppInspector.onIncoming(...)` |
+| Debug | `debugImplementation(library)` | `debugImplementation(xmpp-inspector-smack)` or `debugImplementation(xmpp-inspector)` |
+| Release | `releaseImplementation(library-no-op)` | Smack: nothing. Other clients: `implementation(xmpp-inspector-api)` |
+
+Smack has a global default debugger setting, so the Smack artifact needs no code in your app and therefore no
+release counterpart. For other clients `xmpp-inspector-api` plays the role of Chucker's no-op artifact.
+
+### Safety net
+
+Even if the inspector ends up in a release build by mistake (for example `implementation` instead of
+`debugImplementation`), it checks that the app is debuggable before doing anything: no recording, no notification,
+the screen does not open, and Smack's settings are not changed.
 
 ## Project specific stanzas
 

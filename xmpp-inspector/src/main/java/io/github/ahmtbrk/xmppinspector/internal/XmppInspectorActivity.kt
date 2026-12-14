@@ -100,6 +100,11 @@ class XmppInspectorActivity : ComponentActivity() {
         // The toolbar behind the status bar is dark, so the status bar icons and text must be white.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
+        // The screen is never shown in a release (non-debuggable) app.
+        if (!isDebuggableApp()) {
+            finish()
+            return
+        }
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
             MaterialTheme(colorScheme = colors) {
