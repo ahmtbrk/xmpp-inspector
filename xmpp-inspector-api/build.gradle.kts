@@ -25,6 +25,10 @@ android {
     }
 }
 
+dependencies {
+    testImplementation(libs.junit)
+}
+
 publishing {
     publications {
         register<MavenPublication>("release") {

@@ -16,6 +16,11 @@ object XmppInspector {
 
     /** Receives the traffic. Installed by the inspector module at app start. */
     interface Backend {
+        /** Whether traffic is recorded now. Kept across app restarts. */
+        val isEnabled: Boolean
+
+        fun setEnabled(enabled: Boolean)
+
         fun onIncoming(data: String)
         fun onOutgoing(xml: String)
 
@@ -24,6 +29,8 @@ object XmppInspector {
     }
 
     private object NoOpBackend : Backend {
+        override val isEnabled: Boolean = false
+        override fun setEnabled(enabled: Boolean) = Unit
         override fun onIncoming(data: String) = Unit
         override fun onOutgoing(xml: String) = Unit
         override fun onOutgoingData(data: String) = Unit
@@ -35,10 +42,26 @@ object XmppInspector {
     private val describerList = CopyOnWriteArrayList<StanzaDescriber>()
     private val redactorList = CopyOnWriteArrayList<StanzaRedactor>()
 
-    /** True when the inspector module is present (debug builds). Use it to skip building strings in release. */
+    /** True when the inspector module is present (debug builds). Use it to show or hide an on/off switch. */
+    @JvmStatic
+    val isAvailable: Boolean
+        get() = backend !== NoOpBackend
+
+    /**
+     * True when traffic is being recorded: the inspector is present and turned on.
+     * Use it to skip building strings when nothing would be recorded.
+     */
     @JvmStatic
     val isEnabled: Boolean
-        get() = backend !== NoOpBackend
+        get() = backend.isEnabled
+
+    /**
+     * Turns recording and the notification on or off. The choice is kept across app restarts.
+     * The default comes from the `io.github.ahmtbrk.xmppinspector.ENABLED_BY_DEFAULT` manifest meta-data (true if absent).
+     * Does nothing when the inspector is not present.
+     */
+    @JvmStatic
+    fun setEnabled(enabled: Boolean) = backend.setEnabled(enabled)
 
     /** Raw data read from the socket. Can be part of a stanza or several stanzas; the inspector splits it. */
     @JvmStatic

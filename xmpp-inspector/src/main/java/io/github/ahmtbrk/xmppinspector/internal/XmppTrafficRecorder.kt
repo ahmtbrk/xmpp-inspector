@@ -23,32 +23,45 @@ internal object XmppTrafficRecorder : XmppInspector.Backend {
         Regex("(<(password|token|digest)\\b[^>]*>)[^<]*(</\\2>)"),
     )
 
-    // Only the socket reader thread calls onIncoming, so the splitter needs no locking.
+    // The splitters are used by the socket threads and reset from the thread that turns the inspector off.
     private val incomingSplitter = XmppStanzaSplitter { stanza ->
         XmppTrafficStore.add(XmppTrafficStore.Direction.IN, stanza)
     }
 
+    override val isEnabled: Boolean
+        get() = XmppInspectorSettings.isEnabled
+
+    override fun setEnabled(enabled: Boolean) {
+        if (enabled == XmppInspectorSettings.isEnabled) return
+        XmppInspectorSettings.setEnabled(enabled)
+        if (!enabled) {
+            // A stanza that was half read when recording stopped must not be glued to later traffic.
+            synchronized(incomingSplitter) { incomingSplitter.reset() }
+            synchronized(outgoingSplitter) { outgoingSplitter.reset() }
+        }
+        XmppInspectorNotifier.refresh()
+    }
+
     override fun onIncoming(data: String) {
-        if (data.isBlank()) return
+        if (!isEnabled || data.isBlank()) return
         val safe = redact(data)
         print(TAG_IN, safe)
-        incomingSplitter.append(safe)
+        synchronized(incomingSplitter) { incomingSplitter.append(safe) }
     }
 
     override fun onOutgoing(xml: String) {
-        if (xml.isBlank()) return
+        if (!isEnabled || xml.isBlank()) return
         val safe = redact(xml)
         print(TAG_OUT, safe)
         XmppTrafficStore.add(XmppTrafficStore.Direction.OUT, safe)
     }
 
-    // Raw outgoing data can come from more than one writer thread, so the splitter is guarded.
     private val outgoingSplitter = XmppStanzaSplitter { stanza ->
         XmppTrafficStore.add(XmppTrafficStore.Direction.OUT, stanza)
     }
 
     override fun onOutgoingData(data: String) {
-        if (data.isBlank()) return
+        if (!isEnabled || data.isBlank()) return
         val safe = redact(data)
         print(TAG_OUT, safe)
         synchronized(outgoingSplitter) { outgoingSplitter.append(safe) }

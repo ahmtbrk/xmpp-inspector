@@ -26,6 +26,11 @@ internal class XmppStanzaSplitter(private val onStanza: (String) -> Unit) {
         if (buffer.length > MAX_BUFFER_CHARS) flushRemainder()
     }
 
+    /** Drops a partly received stanza. */
+    fun reset() {
+        buffer.setLength(0)
+    }
+
     private fun flushRemainder() {
         val rest = buffer.toString().trim()
         if (rest.isNotEmpty()) onStanza(rest)

@@ -14,6 +14,8 @@ import java.io.StringWriter
 class XmppInspectorSmackDebuggerTest {
 
     private class RecordingBackend : XmppInspector.Backend {
+        override val isEnabled: Boolean = true
+        override fun setEnabled(enabled: Boolean) = Unit
         val incoming = StringBuilder()
         val outgoing = StringBuilder()
         override fun onIncoming(data: String) { incoming.append(data) }

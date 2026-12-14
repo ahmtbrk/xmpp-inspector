@@ -24,6 +24,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.sample
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -39,7 +40,8 @@ class XmppInspectorInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         // Never runs in a release (non-debuggable) app, even if the artifact was added to it by mistake.
         if (!context.isDebuggableApp()) return
-        // From now on XmppInspector.onIncoming/onOutgoing record the traffic.
+        XmppInspectorSettings.init(context.applicationContext)
+        // From now on XmppInspector.onIncoming/onOutgoing record the traffic while the inspector is turned on.
         XmppInspector.install(XmppTrafficRecorder)
         XmppInspectorNotifier.start(context.applicationContext)
     }
@@ -65,6 +67,9 @@ internal object XmppInspectorNotifier {
     @Volatile
     private var started = false
 
+    @Volatile
+    private var appContext: Context? = null
+
     /** Used by the inspector screen to load older pages. */
     @Volatile
     var database: XmppTrafficDatabase? = null
@@ -74,6 +79,7 @@ internal object XmppInspectorNotifier {
     fun start(context: Context) {
         if (started) return
         started = true
+        appContext = context
 
         // Save stanzas to SQLite and bring back the history of earlier app runs.
         val database = XmppTrafficDatabase(context)
@@ -88,6 +94,12 @@ internal object XmppInspectorNotifier {
             .launchIn(scope)
     }
 
+    /** Shows or hides the notification right away after the inspector is turned on or off. */
+    fun refresh() {
+        val context = appContext ?: return
+        scope.launch { show(context, XmppTrafficStore.records.value) }
+    }
+
     private fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(CHANNEL_ID, "XMPP Inspector (debug)", NotificationManager.IMPORTANCE_LOW).apply {
@@ -100,7 +112,7 @@ internal object XmppInspectorNotifier {
     @SuppressLint("MissingPermission") // checked in canNotify()
     private fun show(context: Context, records: List<XmppTrafficStore.Record>) {
         val manager = NotificationManagerCompat.from(context)
-        if (records.isEmpty()) {
+        if (records.isEmpty() || !XmppInspectorSettings.isEnabled) {
             manager.cancel(NOTIFICATION_ID)
             return
         }

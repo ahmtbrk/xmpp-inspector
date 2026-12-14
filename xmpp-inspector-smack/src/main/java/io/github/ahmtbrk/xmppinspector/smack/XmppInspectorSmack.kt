@@ -28,8 +28,8 @@ object XmppInspectorSmack {
         SmackConfiguration.DEBUG = true
     }
 
-    /** Attaches the inspector to one configuration. */
+    /** Attaches the inspector to one configuration. Traffic is recorded while the inspector is turned on. */
     @JvmStatic
     fun <B : ConnectionConfiguration.Builder<B, *>> install(builder: B): B =
-        if (XmppInspector.isEnabled) builder.setDebuggerFactory(DEBUGGER_FACTORY) else builder
+        if (XmppInspector.isAvailable) builder.setDebuggerFactory(DEBUGGER_FACTORY) else builder
 }

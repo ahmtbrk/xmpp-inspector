@@ -57,7 +57,7 @@ XmppInspector.onIncoming(data)       // raw data read from the socket (part of a
 XmppInspector.onOutgoing(xml)        // one stanza written to the socket
 XmppInspector.onOutgoingData(data)   // or: raw data written to the socket, split by the inspector
 
-// Skip building strings when the inspector is not present (release builds)
+// Skip building strings when nothing is recorded (release builds, or the inspector is turned off)
 if (XmppInspector.isEnabled) XmppInspector.onOutgoing(packet.toXML().toString())
 ```
 
@@ -65,6 +65,31 @@ The inspector installs itself with androidx.startup; no initialization code is n
 Without the `xmpp-inspector` artifact (release builds) every call is a no-op.
 
 On Android 13+ the app must hold the `POST_NOTIFICATIONS` runtime permission for the notification to appear.
+
+## Turning it on and off
+
+The inspector is on by default. An app can let developers switch it, for example from a debug settings screen:
+
+```kotlin
+switch.isVisible = XmppInspector.isAvailable          // false in release builds
+switch.isChecked = XmppInspector.isEnabled
+switch.setOnCheckedChangeListener { _, checked -> XmppInspector.setEnabled(checked) }
+```
+
+While it is off nothing is recorded or logged and the notification is hidden. The choice is kept across app restarts.
+
+To start with the inspector off until someone turns it on, add this to the debug manifest
+(`src/debug/AndroidManifest.xml`):
+
+```xml
+<application>
+    <meta-data
+        android:name="io.github.ahmtbrk.xmppinspector.ENABLED_BY_DEFAULT"
+        android:value="false" />
+</application>
+```
+
+`XmppInspector.isEnabled` is false while the inspector is off, so code guarded by it does no work then.
 
 ## Release builds
 
