@@ -12,4 +12,10 @@ val libraryVersion = if (onJitPack) System.getenv("VERSION") else providers.grad
 subprojects {
     group = libraryGroup
     version = libraryVersion
+
+    // Publish plain Maven POMs only. Some Maven proxies (Artifactory/Nexus in front of JitPack) serve the Gradle
+    // .module file wrongly, and the POM already carries everything an Android library consumer needs.
+    tasks.withType<GenerateModuleMetadata>().configureEach {
+        enabled = false
+    }
 }
