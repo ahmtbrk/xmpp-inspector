@@ -9,6 +9,19 @@ A [Chucker](https://github.com/ChuckerTeam/chucker)-like in-app viewer for XMPP 
 - Masks SASL credentials and `password` / `token` / `digest` elements before logging or storing
 - Also prints the traffic to logcat: `adb logcat -s XMPP_IN XMPP_OUT`
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/01-list.png" width="240" alt="Traffic list" />
+  <img src="docs/screenshots/02-detail.png" width="240" alt="Stanza detail" />
+  <img src="docs/screenshots/03-category-filter.png" width="240" alt="Category filter" />
+</p>
+<p>
+  <img src="docs/screenshots/04-notification.png" width="480" alt="Notification" />
+</p>
+
+Phone numbers, server names and app details are masked.
+
 ## Setup
 
 The library is published on [JitPack](https://jitpack.io/#ahmtbrk/xmpp-inspector). Add the repository once:
