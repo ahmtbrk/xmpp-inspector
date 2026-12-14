@@ -101,6 +101,9 @@ Nothing of the inspector runs in a release build:
   so release builds need those classes. `xmpp-inspector-api` is that part: a few classes with no dependencies
   whose calls do nothing unless the inspector is installed. Guard expensive string building with
   `XmppInspector.isEnabled`.
+- **Keeping even the API out of release:** add only `xmpp-inspector` as `debugImplementation`, call
+  `XmppInspector` from `src/debug` only, and let shared code go through a small wrapper of your own with a no-op
+  copy in `src/release` (the same pattern many apps use for LeakCanary).
 
 ### Why there is no `-no-op` artifact like Chucker's
 

@@ -5,12 +5,17 @@ import java.util.concurrent.CopyOnWriteArrayList
 /**
  * Entry point of the XMPP Inspector, a Chucker-like viewer for XMPP traffic.
  *
- * Add this API module to every build and the inspector module only to debug builds:
+ * The inspector itself goes into debug builds only:
  * ```
- * implementation(project(":Libraries:xmppinspector-api"))
- * debugImplementation(project(":Libraries:xmppinspector"))
+ * debugImplementation("com.github.ahmtbrk.xmpp-inspector:xmpp-inspector:<version>")
  * ```
- * Without the inspector module every call here is a no-op, so release builds carry no inspector code.
+ * Code that calls this object from shared sources also needs the API in every build:
+ * ```
+ * implementation("com.github.ahmtbrk.xmpp-inspector:xmpp-inspector-api:<version>")
+ * ```
+ * Without the inspector every call here is a no-op, so release builds carry no inspector code.
+ * To keep even the API out of release builds, call it only from debug sources (`src/debug`) behind
+ * your own no-op wrapper. Smack apps need neither: see `xmpp-inspector-smack` in the README.
  */
 object XmppInspector {
 
